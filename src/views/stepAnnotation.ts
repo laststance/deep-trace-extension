@@ -11,7 +11,7 @@ const ELLIPSIS = '…'
 /**
  * Editor-agnostic description of one CodeLens rendered above the current step line.
  */
-export type StepAnnotationLens = {
+type StepAnnotationLens = {
   title: string
   tooltip: string
   /** Empty string renders the lens as plain, non-clickable text. */
