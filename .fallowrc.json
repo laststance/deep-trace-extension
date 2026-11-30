@@ -16,6 +16,7 @@
   "framework": [
     {
       "name": "repository-tools",
+      "enablers": ["fallow"],
       "entryPoints": ["scripts/*.mjs"],
       "entryPointRole": "support",
       "toolingDependencies": ["typescript-compiler"]
@@ -40,5 +41,6 @@
       ]
     }
   ],
-  "ignoreDependencies": ["typescript-compiler"]
+  "ignoreDependencies": ["typescript-compiler"],
+  "ignoreBinaries": ["op"]
 }
