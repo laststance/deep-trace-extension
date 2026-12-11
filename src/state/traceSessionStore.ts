@@ -134,7 +134,7 @@ export class TraceSessionStore {
   public onDidChange(listener: () => void): () => void {
     this.changeListeners.add(listener)
 
-    return () => {
+    return (): void => {
       this.changeListeners.delete(listener)
     }
   }

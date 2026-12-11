@@ -71,7 +71,10 @@ async function activateExtension(
 /**
  * Invokes a registered command like the Command Palette would.
  */
-async function runCommand(commandId: string, ...args: unknown[]) {
+async function runCommand(
+  commandId: string,
+  ...args: unknown[]
+): Promise<void> {
   const handler = fakeHost.commandHandlers.get(commandId)
   if (!handler) {
     throw new Error(`Command ${commandId} is not registered`)
