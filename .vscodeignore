@@ -14,6 +14,9 @@ out/test/**
 CLAUDE.md
 tsconfig.json
 tsconfig.build.json
+tsconfig.integration.json
+.vscode-test.mjs
+.vscode-test/**
 vitest.config.mts
 eslint.config.mjs
 .prettierrc.json

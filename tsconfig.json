@@ -10,11 +10,17 @@
     "skipLibCheck": true,
     "moduleResolution": "node16",
     "noEmit": true,
-    "types": ["node", "vscode"],
+    "types": ["node", "vscode", "mocha"],
     "allowJs": true,
     "checkJs": false,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts", "*.mts", "*.mjs", "scripts/**/*.mjs"],
+  "include": [
+    "src/**/*.ts",
+    "*.mts",
+    "*.mjs",
+    ".vscode-test.mjs",
+    "scripts/**/*.mjs"
+  ],
   "exclude": ["out", "node_modules"]
 }

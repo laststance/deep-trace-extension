@@ -3,6 +3,7 @@
   "entry": [
     "src/extension.ts",
     "src/test/**/*.test.ts",
+    ".vscode-test.mjs",
     "vitest.config.mts",
     "eslint.config.mjs"
   ],
@@ -41,6 +42,6 @@
       ]
     }
   ],
-  "ignoreDependencies": ["typescript-compiler"],
+  "ignoreDependencies": ["typescript-compiler", "@vscode/test-electron"],
   "ignoreBinaries": ["op"]
 }
