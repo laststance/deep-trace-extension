@@ -4,7 +4,7 @@ Deep Trace Navigation turns a Markdown trace table into a list of editor steps a
 
 ## Flow
 
-1. **Load Trace from Clipboard** reads the clipboard and calls {@link parseTraceMarkdown}. The parser accepts a bare table or one inside a fenced block, maps header aliases (`file`/`path`, `column`/`col`/`character`, `reason`/`why`/`summary`/`title`) and returns ordered {@link TraceStep} values.
+1. **Load Trace from Clipboard** reads the clipboard and calls {@link parseTraceMarkdown}. The parser accepts a bare table or one inside a fenced block, maps header aliases (`file`/`path`, `line`/`ln`, `column`/`col`/`character`, `reason`/`why`/`summary`/`title`) and returns ordered {@link TraceStep} values.
 2. {@link TraceSessionStore} owns the steps and the current index. It clamps movement, persists a snapshot to workspace state so the session survives a reload, and notifies subscribers on every change.
 3. Subscribers react to the store:
    - {@link TraceTreeProvider} renders the steps in the **Deep Trace** activity bar view.
