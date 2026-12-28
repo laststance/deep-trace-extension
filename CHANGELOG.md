@@ -1,11 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.2] - 2026-12-28
 
 ### Fixed
 
 - Keep the first step when the table's separator row has fewer than three dashes per cell, and keep every step when it has no separator row
 - Accept the documented `character` and `title` header aliases
+
+### Changed
+
+- When a table has several header aliases for the same field, use the first one in the order `README.md` lists. Before, the last matching column won
 
 ## [0.1.1] - 2026-09-26
 
