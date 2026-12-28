@@ -5,6 +5,7 @@ import { waitFor } from './waitFor'
 const SHIFT_MODIFIER = 8
 const TAB_KEY_CODE = 9
 const ACTION_SETTLE_MS = 500
+const RESPONSE_TIMEOUT_MS = 5_000
 
 /**
  * Reads the CodeLenses of the active editor and the code line drawn right below them.
@@ -168,27 +169,58 @@ export class WorkbenchPage {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key })
   }
 
+  /**
+   * Sends one protocol request and waits for its response, so callers can await each step.
+   * Called by every method that reads or drives the window.
+   *
+   * @throws When VS Code reports an error, closes the connection, or stays silent for 5 seconds.
+   */
   private async send(
     method: string,
     params: Record<string, unknown>,
   ): Promise<ProtocolResponse> {
     this.lastRequestId += 1
     const requestId = this.lastRequestId
-    const response = await new Promise<ProtocolResponse>((resolve) => {
-      const handleMessage = (event: MessageEvent): void => {
-        const message: ProtocolResponse = JSON.parse(String(event.data))
-        // Skip protocol events and the responses to other requests
-        if (message.id === requestId) {
-          this.socket.removeEventListener('message', handleMessage)
-          resolve(message)
-        }
+    // Aborting this removes every listener below, whatever the outcome
+    const listeners = new AbortController()
+    const options = { signal: listeners.signal }
+    try {
+      const response = await new Promise<ProtocolResponse>(
+        (resolve, reject) => {
+          this.socket.addEventListener(
+            'message',
+            (event) => {
+              const message: ProtocolResponse = JSON.parse(String(event.data))
+              // Skip protocol events and the responses to other requests
+              if (message.id === requestId) {
+                resolve(message)
+              }
+            },
+            options,
+          )
+          this.socket.addEventListener(
+            'close',
+            () => {
+              reject(new Error(`${method} failed: the connection closed.`))
+            },
+            options,
+          )
+          AbortSignal.timeout(RESPONSE_TIMEOUT_MS).addEventListener(
+            'abort',
+            () => {
+              reject(new Error(`${method} failed: VS Code did not respond.`))
+            },
+            options,
+          )
+          this.socket.send(JSON.stringify({ id: requestId, method, params }))
+        },
+      )
+      if (response.error) {
+        throw new Error(`${method} failed: ${response.error.message}`)
       }
-      this.socket.addEventListener('message', handleMessage)
-      this.socket.send(JSON.stringify({ id: requestId, method, params }))
-    })
-    if (response.error) {
-      throw new Error(`${method} failed: ${response.error.message}`)
+      return response
+    } finally {
+      listeners.abort()
     }
-    return response
   }
 }
