@@ -7,7 +7,8 @@ Tests must prove observable editor behavior, including failure paths. Source cov
 ```sh
 pnpm test              # Vitest, mocked vscode module
 pnpm test:coverage     # Same run with V8 coverage (coverage/lcov.info, coverage/coverage-final.json)
-pnpm check             # Complete local gate
+pnpm test:integration  # Integration tests in a real VS Code window
+pnpm check             # Complete local gate, without the integration tests
 ```
 
 ## Test layers
@@ -18,19 +19,21 @@ pnpm check             # Complete local gate
 | State                  | `src/test/traceSessionStore.test.ts`             | Step movement, clamping, persistence and restore through workspace state                    |
 | Services with `vscode` | `src/test/*Service.test.ts`, provider tests      | Breakpoints, definitions, CodeLens placement and keybinding context keys against a fake API |
 | Extension wiring       | `src/test/extension.test.ts`                     | Registered commands and the messages, reveals and breakpoints they produce                  |
+| Real VS Code window    | `src/test/integration/traceNavigation.test.ts`   | Rendered CodeLens placement, `prev` / `next` clicks, and `Tab` / `Shift+Tab` keybindings    |
 
 `vscode` is not an installable module. `src/test/support/fakeVscode.ts` is an in-memory fake that records messages, opened editors, context keys, registered commands, tree reveals, breakpoints and clipboard input; test files load it with `vi.mock('vscode', async () => import('./support/fakeVscode.js'))`. Extend the fake only with API surface the code actually uses. `breakpointService.test.ts` keeps its own smaller fake for the debug API.
 
 CI runs the suite on Linux, Windows and macOS. Codecov receives one Linux report to avoid duplicate uploads. The upload passes the organization `CODECOV_TOKEN` and sets `fail_ci_if_error`; a fork PR cannot read that secret.
 
+## Integration tests
+
+`pnpm test:integration` downloads the latest stable VS Code into `.vscode-test/` and runs the tests inside it with Mocha. The extension API cannot press a key or read what the editor draws, so `src/test/integration/support/workbenchPage.ts` does both through the Chrome DevTools Protocol. `.vscode-test.mjs` opens that port on a free local port for each run.
+
+On macOS and Windows a VS Code window opens and takes focus, and the tests use the system clipboard; they restore its text at the end. On Linux without a display, run `xvfb-run -a pnpm test:integration`, as the Integration workflow does.
+
 ## Manual verification
 
-Unit tests cannot render CodeLenses or dispatch real keybindings. Before a release, press `F5` to open an Extension Development Host and check:
-
-1. **Load Trace from Clipboard** with the sample table in [README.md](README.md#supported-trace-format).
-2. The annotation appears above the current step line with `prev` / `next` actions.
-3. `Tab` / `Shift+Tab` move between steps only while the cursor is on the current step line, and `Tab` indents elsewhere.
-4. **Set / Clear Trace Breakpoints** leave manually added breakpoints untouched.
+Before a release, press `F5` to open an Extension Development Host, run **Load Trace from Clipboard** with the sample table in [README.md](README.md#supported-trace-format), and check that **Set / Clear Trace Breakpoints** leave manually added breakpoints untouched.
 
 ## Regression expectations
 

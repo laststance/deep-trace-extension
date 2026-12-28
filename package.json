@@ -61,6 +61,7 @@
     "check:docs": "node scripts/check-docs-links.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:integration": "pnpm build && node ./node_modules/typescript-compiler/bin/tsc -p tsconfig.integration.json && vscode-test",
     "health": "fallow health --fail-on-issues",
     "dupes": "fallow dupes --fail-on-issues",
     "dead-code": "fallow dead-code --fail-on-issues",
@@ -209,9 +210,12 @@
     ]
   },
   "devDependencies": {
+    "@types/mocha": "10.0.10",
     "@types/node": "26.6.11",
     "@types/vscode": "1.100.0",
     "@vitest/coverage-v8": "5.1.2",
+    "@vscode/test-cli": "0.0.16",
+    "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "^4.1.1",
     "eslint": "10.16.0",
     "eslint-config-ts-prefixer": "5.1.0",

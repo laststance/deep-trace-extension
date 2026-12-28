@@ -1,0 +1,3 @@
+pack parcel
+print label
+hand over parcel

@@ -7,7 +7,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     include: ['src/test/**/*.test.ts'],
-    exclude: ['out/**', 'node_modules/**'],
+    // Integration tests need a real VS Code window; `pnpm test:integration` runs them.
+    exclude: ['out/**', 'node_modules/**', 'src/test/integration/**'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
