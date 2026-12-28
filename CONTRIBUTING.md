@@ -4,7 +4,7 @@ Thank you for helping make execution traces easier to follow inside VS Code.
 
 ## Before changing behavior
 
-Search [existing issues](https://github.com/laststance/deep-trace-extension/issues) before starting. Include a minimal trace table, the VS Code and extension versions, expected behavior, and actual behavior. Never include credentials or private source code. For vulnerabilities, use [SECURITY.md](SECURITY.md). Out-of-scope follow-ups live in [TODOS.md](TODOS.md).
+Search [existing issues](https://github.com/laststance/deep-trace-extension/issues) before starting. Include a minimal trace table, the VS Code and extension versions, expected behavior, and actual behavior. Never include credentials or private source code. For vulnerabilities, use [SECURITY.md](SECURITY.md). File out-of-scope follow-ups as [GitHub Issues](https://github.com/laststance/deep-trace-extension/issues).
 
 ## Local setup
 

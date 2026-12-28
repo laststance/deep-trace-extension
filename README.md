@@ -108,7 +108,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Use the Node.js version in `.node-version` and the pnpm version pinned in `package.json`. `pnpm check` runs formatting, documentation links, lint, types, tests with coverage, Fallow, and VSIX packaging. [docs/releasing.md](docs/releasing.md) covers publishing to the VS Code Marketplace and Open VSX. Tracked follow-ups live in [TODOS.md](TODOS.md).
+Use the Node.js version in `.node-version` and the pnpm version pinned in `package.json`. `pnpm check` runs formatting, documentation links, lint, types, tests with coverage, Fallow, and VSIX packaging. [docs/releasing.md](docs/releasing.md) covers publishing to the VS Code Marketplace and Open VSX. Tracked follow-ups live in [GitHub Issues](https://github.com/laststance/deep-trace-extension/issues).
 
 Workflows are separated into [Test](.github/workflows/test.yml), [Build](.github/workflows/build.yml), [TypeCheck](.github/workflows/typecheck.yml), [Lint](.github/workflows/lint.yml), [Format](.github/workflows/format.yml), [Fallow](.github/workflows/fallow.yml), [Security](.github/workflows/security.yml), [Socket](.github/workflows/socket.yml) and [OpenSSF Scorecard](.github/workflows/scorecard.yml). Test runs on Linux, Windows and macOS; Codecov receives the Linux coverage report. Security includes CodeQL, dependency review and a production dependency audit.
 

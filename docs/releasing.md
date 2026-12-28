@@ -49,7 +49,7 @@ After publishing, push the release commit, tag it `v<version>`, and create a Git
 gh release create v<version> deep-trace-navigation-<version>.vsix --title v<version> --notes-file <notes>
 ```
 
-Automating this in CI is tracked in [TODOS.md](../TODOS.md).
+Automating this in CI is tracked in [Publish from CI with provenance](https://github.com/laststance/deep-trace-extension/issues/4).
 
 ## Marketplace notes
 
