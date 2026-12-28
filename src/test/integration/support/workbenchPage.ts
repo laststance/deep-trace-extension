@@ -54,21 +54,8 @@ type ProtocolResponse = {
  */
 export class WorkbenchPage {
   private lastRequestId = 0
-  private readonly pendingRequests = new Map<
-    number,
-    (response: ProtocolResponse) => void
-  >()
 
-  private constructor(private readonly socket: WebSocket) {
-    socket.addEventListener('message', (event) => {
-      const response: ProtocolResponse = JSON.parse(String(event.data))
-      // Protocol events carry no request ID and are not used here
-      if (response.id !== undefined) {
-        this.pendingRequests.get(response.id)?.(response)
-        this.pendingRequests.delete(response.id)
-      }
-    })
-  }
+  private constructor(private readonly socket: WebSocket) {}
 
   /**
    * Attaches to the workbench window of the VS Code instance that runs the tests.
@@ -188,7 +175,15 @@ export class WorkbenchPage {
     this.lastRequestId += 1
     const requestId = this.lastRequestId
     const response = await new Promise<ProtocolResponse>((resolve) => {
-      this.pendingRequests.set(requestId, resolve)
+      const handleMessage = (event: MessageEvent): void => {
+        const message: ProtocolResponse = JSON.parse(String(event.data))
+        // Skip protocol events and the responses to other requests
+        if (message.id === requestId) {
+          this.socket.removeEventListener('message', handleMessage)
+          resolve(message)
+        }
+      }
+      this.socket.addEventListener('message', handleMessage)
       this.socket.send(JSON.stringify({ id: requestId, method, params }))
     })
     if (response.error) {
