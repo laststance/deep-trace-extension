@@ -28,6 +28,13 @@ deep-trace-navigation-<version>.vsix
 
 Publishing uploads the same VSIX to both the VS Code Marketplace and Open VSX. Tokens are never stored in the repo: `.env.1password` only holds `op://` references, and the [1Password CLI](https://developer.1password.com/docs/cli/) injects `VSCE_PAT` and `OVSX_PAT` for the duration of the command.
 
+Merge the release commit (`version` and CHANGELOG.md) into `main` through a pull request first; the `Protect main` ruleset blocks direct pushes. Then check out the merged commit and stay on it until the GitHub Release exists, so the tag matches the published VSIX:
+
+```bash
+git switch main
+git pull --ff-only
+```
+
 Check what would run without publishing:
 
 ```bash
@@ -41,12 +48,19 @@ Then publish:
 pnpm publish:stores
 ```
 
-`scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error.
+`scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error. To resume, stay on the same commit:
 
-After publishing, merge the release commit into `main` through a pull request (the `Protect main` ruleset blocks direct pushes). Tag the merged commit `v<version>` and create a GitHub Release with the VSIX attached:
+- If the VS Code Marketplace upload failed, run `pnpm publish:stores` again.
+- If only the Open VSX upload failed, run that upload alone, because the Marketplace rejects a version it already has:
+
+  ```bash
+  op run --env-file=.env.1password -- pnpm dlx ovsx publish deep-trace-navigation-<version>.vsix
+  ```
+
+After publishing, create a GitHub Release with the VSIX attached. `--target` puts the `v<version>` tag on the published commit even if `main` has moved:
 
 ```bash
-gh release create v<version> deep-trace-navigation-<version>.vsix --title v<version> --notes-file <notes>
+gh release create v<version> deep-trace-navigation-<version>.vsix --target "$(git rev-parse HEAD)" --title v<version> --notes-file <notes>
 ```
 
 Automating this in CI is tracked in [Publish from CI with provenance](https://github.com/laststance/deep-trace-extension/issues/4).
