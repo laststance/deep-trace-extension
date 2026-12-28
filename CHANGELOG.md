@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Keep the first step when the table's separator row has fewer than three dashes per cell, and keep every step when it has no separator row
+- Accept the documented `character` and `title` header aliases
+
 ## [0.1.1] - 2026-09-26
 
 ### Changed

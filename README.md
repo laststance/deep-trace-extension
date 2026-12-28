@@ -55,12 +55,14 @@ Deep Trace Navigation reads Markdown tables from your clipboard. At minimum, the
 | src/parser/traceParser.ts | 23   | 1      | The clipboard table is parsed   |
 ```
 
-Accepted header aliases include:
+Accepted header aliases:
 
 - `file` or `path`
-- `line`
+- `line` or `ln`
 - `column`, `col`, or `character`
 - `reason`, `why`, `summary`, or `title`
+
+If a table has several aliases for the same field, the first one in this list wins.
 
 ## Commands
 
