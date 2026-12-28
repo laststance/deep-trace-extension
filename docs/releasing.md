@@ -31,9 +31,10 @@ Publishing uploads the same VSIX to both the VS Code Marketplace and Open VSX. T
 Merge the release commit (`version` and CHANGELOG.md) into `main` through a pull request first; the `Protect main` ruleset blocks direct pushes. Then check out the merged commit and stay on it until the GitHub Release exists, so the tag matches the published VSIX:
 
 ```bash
-git switch main
-git pull --ff-only
+git fetch origin && git switch --detach origin/main
 ```
+
+`git log -1` must show the merged release commit. If it does not, stop here.
 
 Check what would run without publishing:
 
@@ -48,10 +49,10 @@ Then publish:
 pnpm publish:stores
 ```
 
-`scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error. To resume, stay on the same commit:
+`scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error. To resume, stay on the same commit and check whether the VS Code Marketplace already lists the new version, because an upload can succeed even when the command reports an error:
 
-- If the VS Code Marketplace upload failed, run `pnpm publish:stores` again.
-- If only the Open VSX upload failed, run that upload alone, because the Marketplace rejects a version it already has:
+- If it does not, run `pnpm publish:stores` again.
+- If it does, run only the Open VSX upload, because the Marketplace rejects a version it already has:
 
   ```bash
   op run --env-file=.env.1password -- pnpm dlx ovsx publish deep-trace-navigation-<version>.vsix
