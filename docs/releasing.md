@@ -43,7 +43,7 @@ pnpm publish:stores
 
 `scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error.
 
-After publishing, push the release commit, tag it `v<version>`, and create a GitHub Release with the VSIX attached:
+After publishing, merge the release commit into `main` through a pull request (the `Protect main` ruleset blocks direct pushes). Tag the merged commit `v<version>` and create a GitHub Release with the VSIX attached:
 
 ```bash
 gh release create v<version> deep-trace-navigation-<version>.vsix --title v<version> --notes-file <notes>
