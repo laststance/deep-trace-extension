@@ -50,6 +50,112 @@ describe('parseTraceMarkdown', () => {
     expect(parsedSteps[0]?.file).toBe('src/services/navigationService.ts')
   })
 
+  test('keeps the first step when the separator row has one dash per cell', () => {
+    // Arrange
+    const oneDashTrace = `
+|file|line|reason|
+|-|-|-|
+|src/app.ts|2|The app boots|
+|src/app.ts|4|The router starts|
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(oneDashTrace)
+
+    // Assert
+    expect(parsedSteps.map((step) => step.reason)).toEqual([
+      'The app boots',
+      'The router starts',
+    ])
+  })
+
+  test('keeps the first step when an aligned separator row has two dashes per cell', () => {
+    // Arrange
+    const twoDashTrace = `
+| file | line | reason |
+| :-- | --: | :--: |
+| src/app.ts | 2 | The app boots |
+| src/app.ts | 4 | The router starts |
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(twoDashTrace)
+
+    // Assert
+    expect(parsedSteps.map((step) => step.reason)).toEqual([
+      'The app boots',
+      'The router starts',
+    ])
+  })
+
+  test('keeps every step when the table has no separator row', () => {
+    // Arrange
+    const traceWithoutSeparator = `
+| file | line | reason |
+| src/app.ts | 2 | The app boots |
+| src/app.ts | 4 | The router starts |
+| src/app.ts | 6 | The page renders |
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(traceWithoutSeparator)
+
+    // Assert
+    expect(parsedSteps.map((step) => step.reason)).toEqual([
+      'The app boots',
+      'The router starts',
+      'The page renders',
+    ])
+  })
+
+  test('finds no steps when the table has only a header and a separator row', () => {
+    // Arrange
+    const emptyTrace = `
+| file | line | reason |
+| --- | --- | --- |
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(emptyTrace)
+
+    // Assert
+    expect(parsedSteps).toEqual([])
+  })
+
+  test('reads the position from a character header and the description from a title header', () => {
+    // Arrange
+    const characterAndTitleTrace = `
+| file | line | character | title |
+| --- | --- | --- | --- |
+| src/app.ts | 2 | 5 | The app boots |
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(characterAndTitleTrace)
+
+    // Assert
+    expect(parsedSteps[0]).toMatchObject({
+      column: 5,
+      reason: 'The app boots',
+      title: 'The app boots',
+    })
+  })
+
+  test('shows the reason instead of the title when a table has both columns', () => {
+    // Arrange
+    const reasonAndTitleTrace = `
+| file | line | reason | title |
+| --- | --- | --- | --- |
+| src/app.ts | 2 | The app boots | bootstrap() |
+`
+
+    // Act
+    const parsedSteps = parseTraceMarkdown(reasonAndTitleTrace)
+
+    // Assert
+    expect(parsedSteps[0]?.reason).toBe('The app boots')
+  })
+
   test('throws a helpful error when the file column is missing', () => {
     const missingFileTrace = `
 | line | reason |

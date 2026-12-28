@@ -10,10 +10,11 @@ const SEPARATOR_ROW_INDEX = 1
 const FIRST_TRACE_STEP_NUMBER = 1
 const MINIMUM_ALLOWED_POSITION = 1
 
-const FILE_HEADER_ALIASES = new Set(['file', 'path'])
-const LINE_HEADER_ALIASES = new Set(['line', 'ln'])
-const COLUMN_HEADER_ALIASES = new Set(['col', 'column'])
-const REASON_HEADER_ALIASES = new Set(['reason', 'why', 'summary'])
+// The first alias in each list wins when a table has several of them
+const FILE_HEADER_ALIASES = ['file', 'path']
+const LINE_HEADER_ALIASES = ['line', 'ln']
+const COLUMN_HEADER_ALIASES = ['column', 'col', 'character']
+const REASON_HEADER_ALIASES = ['reason', 'why', 'summary', 'title']
 
 export const DEFAULT_TRACE_COLUMN = 1
 
@@ -29,7 +30,7 @@ export function parseTraceMarkdown(markdown: string): TraceStep[] {
 
   const headerCells = tableRows[HEADER_ROW_INDEX] ?? []
   const dataRows = tableRows
-    .slice(SEPARATOR_ROW_INDEX + 1)
+    .slice(HEADER_ROW_INDEX + 1)
     .filter((rowCells) => rowCells.some((cell) => cell.length > 0))
   const headerIndexes = resolveHeaderIndexes(headerCells)
 
@@ -69,7 +70,7 @@ export function parseTraceMarkdown(markdown: string): TraceStep[] {
 }
 
 /**
- * Extracts only the Markdown table rows from pasted content.
+ * Extracts the header and data rows from pasted content, without the separator row.
  */
 function getTableRows(markdown: string): string[][] {
   const normalizedLines = stripCodeFence(markdown)
@@ -84,13 +85,10 @@ function getTableRows(markdown: string): string[][] {
   return normalizedLines
     .map(splitMarkdownRow)
     .filter((rowCells) => rowCells.length > 0)
-    .filter((rowCells, rowIndex) => {
-      if (rowIndex !== SEPARATOR_ROW_INDEX) {
-        return true
-      }
-
-      return isMarkdownSeparatorRow(rowCells)
-    })
+    .filter(
+      (rowCells, rowIndex) =>
+        rowIndex !== SEPARATOR_ROW_INDEX || !isMarkdownSeparatorRow(rowCells),
+    )
 }
 
 /**
@@ -144,10 +142,10 @@ function splitMarkdownRow(row: string): string[] {
 }
 
 /**
- * Checks whether a row is the Markdown separator line.
+ * Checks whether a row is the Markdown separator line, which needs one or more dashes per cell.
  */
 function isMarkdownSeparatorRow(rowCells: string[]): boolean {
-  return rowCells.every((cell) => /^:?-{3,}:?$/u.test(cell))
+  return rowCells.every((cell) => /^:?-+:?$/u.test(cell))
 }
 
 /**
@@ -159,33 +157,9 @@ function resolveHeaderIndexes(headerCells: string[]): {
   column: number | undefined
   reason: number | undefined
 } {
-  let fileIndex: number | undefined
-  let lineIndex: number | undefined
-  let columnIndex: number | undefined
-  let reasonIndex: number | undefined
-
-  headerCells.forEach((headerCell, index) => {
-    const normalizedHeader = normalizeHeader(headerCell)
-
-    if (FILE_HEADER_ALIASES.has(normalizedHeader)) {
-      fileIndex = index
-      return
-    }
-
-    if (LINE_HEADER_ALIASES.has(normalizedHeader)) {
-      lineIndex = index
-      return
-    }
-
-    if (COLUMN_HEADER_ALIASES.has(normalizedHeader)) {
-      columnIndex = index
-      return
-    }
-
-    if (REASON_HEADER_ALIASES.has(normalizedHeader)) {
-      reasonIndex = index
-    }
-  })
+  const normalizedHeaders = headerCells.map(normalizeHeader)
+  const fileIndex = findHeaderIndex(normalizedHeaders, FILE_HEADER_ALIASES)
+  const lineIndex = findHeaderIndex(normalizedHeaders, LINE_HEADER_ALIASES)
 
   if (fileIndex === undefined) {
     throw new Error('The trace table must include a file or path column.')
@@ -198,9 +172,30 @@ function resolveHeaderIndexes(headerCells: string[]): {
   return {
     file: fileIndex,
     line: lineIndex,
-    column: columnIndex,
-    reason: reasonIndex,
+    column: findHeaderIndex(normalizedHeaders, COLUMN_HEADER_ALIASES),
+    reason: findHeaderIndex(normalizedHeaders, REASON_HEADER_ALIASES),
   }
+}
+
+/**
+ * Finds the table column for one trace field, so a table can use any documented header name.
+ * Called by {@link resolveHeaderIndexes} for each field.
+ *
+ * @param normalizedHeaders - The header cells after {@link normalizeHeader}.
+ * @param aliases - The accepted names, in order of priority.
+ * @returns `undefined` when the table has none of the aliases.
+ * @example findHeaderIndex(['title', 'line', 'reason'], ['reason', 'title']) // 2
+ */
+function findHeaderIndex(
+  normalizedHeaders: string[],
+  aliases: string[],
+): number | undefined {
+  const matchedAlias = aliases.find((alias) =>
+    normalizedHeaders.includes(alias),
+  )
+  return matchedAlias === undefined
+    ? undefined
+    : normalizedHeaders.indexOf(matchedAlias)
 }
 
 /**
