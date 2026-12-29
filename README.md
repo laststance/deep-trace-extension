@@ -13,6 +13,8 @@
 [![Open VSX](https://img.shields.io/open-vsx/v/laststance/deep-trace-navigation?label=Open%20VSX)](https://open-vsx.org/extension/laststance/deep-trace-navigation)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+<img src="docs/images/deep-trace-demo.gif" width="100%" alt="Three steps in VS Code: ask /deep-trace a question in chat, copy the table from the reply, then load it into Deep Trace and follow the code step by step.">
+
 # Deep Trace Navigation
 
 Replay deep-trace Markdown tables as native VS Code editor navigation steps.
@@ -44,6 +46,23 @@ This extension contributes the [`deep-trace`](https://github.com/laststance/skil
 3. Copy the table, then run **Deep Trace: Load Trace from Clipboard** to step through it.
 
 `skills/deep-trace/SKILL.md` is an exact copy from [laststance/skills](https://github.com/laststance/skills) (commit `0302d9a`).
+
+### Claude Code and Codex extensions
+
+The Claude Code and Codex extensions for VS Code read skills from their own folders, so they do not see the bundled one. Install the same skill from [laststance/skills](https://github.com/laststance/skills):
+
+```sh
+npx skills add laststance/skills --skill deep-trace --global --agent claude-code --agent codex
+```
+
+Then ask in the extension's chat, copy the table and run **Deep Trace: Load Trace from Clipboard**:
+
+| Extension   | Prompt                             |
+| ----------- | ---------------------------------- |
+| Claude Code | `/deep-trace How does login work?` |
+| Codex       | `$deep-trace How does login work?` |
+
+Run `npx skills update deep-trace --global` to get a newer version of the skill.
 
 ## Supported trace format
 
