@@ -44,6 +44,6 @@ Fallow treats members that VS Code calls through `vscode.Disposable`, `vscode.Co
 
 ## Releases
 
-Maintainers publish from a clean `main`; see [docs/releasing.md](docs/releasing.md).
+Merging a release pull request starts the Release workflow, which publishes after a maintainer approves it; see [docs/releasing.md](docs/releasing.md).
 
 See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
