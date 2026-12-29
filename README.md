@@ -45,7 +45,7 @@ This extension contributes the [`deep-trace`](https://github.com/laststance/skil
 2. The skill replies with a Mermaid sequence diagram and a trace table.
 3. Copy the table, then run **Deep Trace: Load Trace from Clipboard** to step through it.
 
-`skills/deep-trace/SKILL.md` is an exact copy from [laststance/skills](https://github.com/laststance/skills) (commit `0302d9a`).
+`skills/deep-trace/SKILL.md` is an exact copy from [laststance/skills](https://github.com/laststance/skills) (commit [`0302d9a`](https://github.com/laststance/skills/tree/0302d9a9a53453a545b10dc0c65e99f697799772/skills/deep-trace)).
 
 ### Claude Code and Codex extensions
 

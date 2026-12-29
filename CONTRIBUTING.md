@@ -37,10 +37,15 @@ Code and documentation use English. Test names use `test`, describe what breaks 
 - `pnpm build`: compiles `src/` (without tests) to `out/` with `tsconfig.build.json`.
 - `pnpm lint`, `pnpm format:check`: source consistency.
 - `pnpm check:docs`: every relative link and heading anchor in the tracked documentation resolves.
+- `pnpm check:skill`: the bundled `deep-trace` skill is identical to laststance/skills at the commit README.md names; `--latest` compares with its `main`. It needs the network, so `pnpm check` leaves it out and the Bundled skill workflow runs it.
 - `pnpm health`, `pnpm dupes`, `pnpm dead-code`: Fallow checks. Run `pnpm test:coverage` first for health's measured coverage.
 - `pnpm package`: builds the VSIX with `vsce`, which also validates the manifest and `.vscodeignore`.
 
 Fallow treats members that VS Code calls through `vscode.Disposable`, `vscode.CodeLensProvider` and `vscode.TreeDataProvider` as used, and ignores `typescript-compiler`, which the scripts run by path. Do not add ignore entries without equivalent evidence.
+
+## Bundled skill
+
+`skills/deep-trace/` is a copy, so change the skill in [laststance/skills](https://github.com/laststance/skills/tree/main/skills/deep-trace) first. Then copy the folder here and set the source commit in [README.md](README.md#bundled-agent-skill), in the text and in the link. The Bundled skill workflow fails when the copy differs from that commit, and a daily run fails when `laststance/skills` has moved on.
 
 ## Releases
 
