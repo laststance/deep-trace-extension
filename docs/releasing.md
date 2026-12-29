@@ -1,6 +1,6 @@
 # Releasing
 
-This extension is prepared for the Visual Studio Marketplace. The package is built with `@vscode/vsce` and contains only the compiled extension entry points, Marketplace metadata, README, CHANGELOG, LICENSE, and extension media assets.
+This extension is prepared for the Visual Studio Marketplace. The package is built with `@vscode/vsce` and contains only the compiled extension entry points, Marketplace metadata, the bundled `deep-trace` skill, README, CHANGELOG, LICENSE, and extension media assets.
 
 ## Preflight
 
