@@ -26,45 +26,73 @@ deep-trace-navigation-<version>.vsix
 
 ## Publish
 
-Publishing uploads the same VSIX to both the VS Code Marketplace and Open VSX. Tokens are never stored in the repo: `.env.1password` only holds `op://` references, and the [1Password CLI](https://developer.1password.com/docs/cli/) injects `VSCE_PAT` and `OVSX_PAT` for the duration of the command.
+The [Release workflow](../.github/workflows/release.yml) publishes the same VSIX to both the VS Code Marketplace and Open VSX. It signs in with trusted publishing (OIDC), so no store token exists in the repo or in Actions secrets.
 
-Merge the release commit (`version` and CHANGELOG.md) into `main` through a pull request first; the `Protect main` ruleset blocks direct pushes. Then check out the merged commit and stay on it until the GitHub Release exists, so the tag matches the published VSIX:
+1. Open a pull request titled `chore(release): <version>` that updates `version` in `package.json` and adds the CHANGELOG.md entry. The `Protect main` ruleset blocks direct pushes.
+2. Squash-merge it and keep the title. The title starts the release, and it must name the version in `package.json`.
+3. The workflow runs `pnpm verify`, waits for Test to succeed on the merged commit, and then waits for approval.
+4. Approve the `release` environment on the run page. The upload starts right away, and a store never accepts the same version twice, so check the commit first.
+5. The workflow publishes to the VS Code Marketplace, then to Open VSX, and creates the `v<version>` tag and GitHub Release with the VSIX attached.
+
+Both stores validate an upload before they list it, which takes about five minutes.
+
+If a job fails, use **Re-run failed jobs** on the run page. A store that already has the version is skipped, and the same commit always builds the same VSIX.
+
+### Verify the provenance
+
+Each VSIX carries a build provenance attestation that ties it to the commit and the workflow run:
+
+```bash
+gh attestation verify deep-trace-navigation-<version>.vsix --repo laststance/deep-trace-extension
+```
+
+### Check the sign-in without publishing
+
+```bash
+gh workflow run release.yml --ref main
+```
+
+A manual run signs in to both stores with the version they already have, so it uploads nothing. It also needs the approval. Use it after changing the workflow or the settings below.
+
+### Trusted publishing settings
+
+Both stores trust exactly one workflow file in one environment. Renaming either one stops publishing until the store settings match again.
+
+| Setting          | Value                  |
+| ---------------- | ---------------------- |
+| Repository owner | `laststance`           |
+| Repository       | `deep-trace-extension` |
+| Workflow         | `release.yml`          |
+| Environment      | `release`              |
+
+- VS Code Marketplace: [publisher management page](https://marketplace.visualstudio.com/manage) → `laststance` → **Trusted Publishing**
+- Open VSX: [Trusted Publishers](https://open-vsx.org/user-settings/trusted-publishers). Only an owner of the `laststance` namespace can register one; see [Namespace Access](https://github.com/eclipse-openvsx/openvsx/wiki/Namespace-Access)
+
+The `release` environment allows only `main` and requires a maintainer's approval.
+
+### Publish from a maintainer machine
+
+Use this only when the workflow cannot publish. `.env.1password` holds `op://` references, and the [1Password CLI](https://developer.1password.com/docs/cli/) injects `VSCE_PAT` and `OVSX_PAT` for the duration of the command. Microsoft [retires global Personal Access Tokens on January 27, 2027](https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/), so `VSCE_PAT` stops working then.
 
 ```bash
 git fetch origin && git switch --detach origin/main
-```
-
-`git log -1` must show the merged release commit. If it does not, stop here.
-
-Check what would run without publishing:
-
-```bash
+git log -1 # must show the merged release commit
 pnpm package
 pnpm publish:stores:dry-run
-```
-
-Then publish:
-
-```bash
 pnpm publish:stores
 ```
 
-`scripts/publish-stores.mjs` stops at the first failed upload, so a release never ends up on only one store without an error. To resume, stay on the same commit and check whether the VS Code Marketplace already lists the new version, because an upload can succeed even when the command reports an error:
+`scripts/publish-stores.mjs` stops at the first failed upload. An upload can succeed even when the command reports an error, so check whether the VS Code Marketplace already lists the new version before you resume. If it does, run only the Open VSX upload:
 
-- If it does not, run `pnpm publish:stores` again.
-- If it does, run only the Open VSX upload, because the Marketplace rejects a version it already has:
+```bash
+op run --env-file=.env.1password -- pnpm exec ovsx publish deep-trace-navigation-<version>.vsix
+```
 
-  ```bash
-  op run --env-file=.env.1password -- pnpm dlx ovsx publish deep-trace-navigation-<version>.vsix
-  ```
-
-After publishing, create a GitHub Release with the VSIX attached. `--target` puts the `v<version>` tag on the published commit even if `main` has moved:
+Then create the GitHub Release. `--target` puts the tag on the published commit even if `main` has moved:
 
 ```bash
 gh release create v<version> deep-trace-navigation-<version>.vsix --target "$(git rev-parse HEAD)" --title v<version> --notes-file <notes>
 ```
-
-Automating this in CI is tracked in [Publish from CI with provenance](https://github.com/laststance/deep-trace-extension/issues/4).
 
 ## Marketplace notes
 
