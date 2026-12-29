@@ -16,6 +16,6 @@ The extension runs inside the VS Code extension host with the same permissions a
 
 A trace table is untrusted input: it decides which files open and where breakpoints are set. The extension only opens files and sets breakpoints; it never executes trace content. Relative paths resolve against the first workspace folder, and absolute paths open as given, so review traces from unknown sources before loading them. Clearing breakpoints only removes breakpoints the extension added itself.
 
-The bundled `deep-trace` agent skill runs in your chat agent, which may execute shell commands such as `git` and `gh` and a clipboard helper script under `skills/deep-trace/scripts/`. The agent's own tool-approval settings govern those commands.
+The bundled `deep-trace` agent skill ships no script. It runs in your chat agent, which may execute shell commands such as `git` and `gh`. The agent's own tool-approval settings govern those commands.
 
 CI uses CodeQL, dependency review, a production dependency audit, Socket dependency scanning, and OpenSSF Scorecard. Socket requires a configured API token and skips fork PRs; see [Contribute and release](README.md#contribute-and-release). These checks help identify problems; they do not establish that the project is vulnerability-free.

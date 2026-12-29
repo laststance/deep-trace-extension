@@ -25,7 +25,7 @@ Replay deep-trace Markdown tables as native VS Code editor navigation steps.
 - **Tab navigation** — While the cursor is on the current step line, `Tab` / `Shift+Tab` moves to the next / previous step.
 - **Go to Definition** — Jump directly to the source location of the current trace step.
 - **Trace Breakpoints** — Set or clear debugger breakpoints for every trace target line.
-- **Bundled `deep-trace` agent skill** — Ask the chat agent to `/deep-trace` a PR or file and it produces a trace table you can load straight into this extension.
+- **Bundled `deep-trace` agent skill** — Ask the chat agent to `/deep-trace` a PR, a file or a question, and it replies with a sequence diagram and a trace table you can load straight into this extension.
 - **Activity bar panel** — Dedicated sidebar view showing the full trace as a tree.
 
 ## Usage
@@ -39,11 +39,11 @@ Replay deep-trace Markdown tables as native VS Code editor navigation steps.
 
 This extension contributes the [`deep-trace`](https://github.com/laststance/skills/tree/main/skills/deep-trace) skill through the `chatSkills` contribution point, so it is available in VS Code chat (agent mode) without a separate install.
 
-1. In chat, run `/deep-trace <pr-number-or-file-path>`.
-2. The skill outputs a trace plus an extension-ready table and, when possible, copies that table to the clipboard.
-3. Run **Deep Trace: Load Trace from Clipboard** to step through it.
+1. In chat, run `/deep-trace` with a PR number, a file path, a function name or a question, such as `/deep-trace How does login work?`.
+2. The skill replies with a Mermaid sequence diagram and a trace table.
+3. Copy the table, then run **Deep Trace: Load Trace from Clipboard** to step through it.
 
-The skill files live in `skills/deep-trace/` and are copied from [laststance/skills](https://github.com/laststance/skills) (commit `9c14dc1`), with the helper script path in Step 6.5 adjusted to resolve relative to the bundled `SKILL.md`.
+`skills/deep-trace/SKILL.md` is an exact copy from [laststance/skills](https://github.com/laststance/skills) (commit `0302d9a`).
 
 ## Supported trace format
 

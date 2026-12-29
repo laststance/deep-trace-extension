@@ -27,7 +27,7 @@ The provider also maintains the `deepTrace.canGoNextFromCursor` and `deepTrace.c
 
 ## Bundled skill
 
-`skills/deep-trace/SKILL.md` is contributed through `chatSkills`, so chat agents can produce a trace table that this extension loads. The skill resolves its helper script relative to the installed `SKILL.md`.
+`skills/deep-trace/SKILL.md` is contributed through `chatSkills`, so chat agents can produce a trace table that this extension loads. The skill is one file: it runs no script and never writes to the clipboard, so the user copies the table from the chat.
 
 ## Boundaries
 

@@ -67,8 +67,8 @@ reviews:
 
     - path: 'skills/**'
       instructions: |
-        The bundled deep-trace skill is copied from laststance/skills. Script paths must
-        resolve relative to the bundled SKILL.md inside the installed extension.
+        The bundled deep-trace skill is an exact copy from laststance/skills. Suggest wording
+        changes there, not here.
 
     - path: '.github/**'
       instructions: |

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The bundled `deep-trace` skill replies with only a Mermaid sequence diagram, the trace table and one sentence. It no longer writes explanations, a second table or a summary
+- A table for a question, a file or a function has at most 60 rows. A pull request or a diff has no limit
+- `/deep-trace` accepts a question about the code, such as `/deep-trace How does login work?`
+
+### Removed
+
+- The skill no longer copies the table to the clipboard. Use the copy button of the code block
+
 ## [0.1.2] - 2026-12-28
 
 ### Fixed

@@ -16,6 +16,7 @@ pnpm check             # Complete local gate, without the integration tests
 | Layer                  | Location                                         | What it proves                                                                              |
 | ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | Pure logic             | `src/test/traceParser.test.ts`, `stepAnnotation` | Table parsing, header aliases, lens titles, truncation, Tab hints                           |
+| Bundled skill          | `src/test/bundledSkill.test.ts`                  | The example table in `skills/deep-trace/SKILL.md` loads as a trace                          |
 | State                  | `src/test/traceSessionStore.test.ts`             | Step movement, clamping, persistence and restore through workspace state                    |
 | Services with `vscode` | `src/test/*Service.test.ts`, provider tests      | Breakpoints, definitions, CodeLens placement and keybinding context keys against a fake API |
 | Extension wiring       | `src/test/extension.test.ts`                     | Registered commands and the messages, reveals and breakpoints they produce                  |
