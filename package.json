@@ -59,6 +59,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:docs": "node scripts/check-docs-links.mjs",
+    "check:skill": "node scripts/check-bundled-skill.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:integration": "pnpm build && node ./node_modules/typescript-compiler/bin/tsc -p tsconfig.integration.json && vscode-test",

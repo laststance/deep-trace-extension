@@ -1,0 +1,41 @@
+name: Bundled skill
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - README.md
+      - scripts/check-bundled-skill.mjs
+      - .github/workflows/bundled-skill.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - README.md
+      - scripts/check-bundled-skill.mjs
+      - .github/workflows/bundled-skill.yml
+  # Finds a change that was made only in laststance/skills.
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bundled-skill-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bundled-skill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Compare with the commit in README.md
+        run: pnpm check:skill
+      # Not on pull requests, so a new version in laststance/skills does not block unrelated work here.
+      - name: Compare with main of laststance/skills
+        # Also after the step above failed, so one run reports both comparisons.
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: pnpm check:skill --latest
