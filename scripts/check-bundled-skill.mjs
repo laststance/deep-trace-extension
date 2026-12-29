@@ -7,6 +7,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -23,6 +24,7 @@ class CheckError extends Error {}
 
 /**
  * Runs git and returns its result, so each caller decides which exit codes are failures.
+ * A git that never ran or timed out has the status `null` and its reason in `stderr`.
  *
  * @param {string[]} args Arguments passed without shell interpolation.
  * @param {string} cwd Folder to run in.
@@ -35,8 +37,11 @@ function git(args, cwd) {
     // English messages, and a failure instead of a password prompt.
     env: { ...process.env, LC_ALL: 'C', GIT_TERMINAL_PROMPT: '0' },
     timeout: 120_000,
+    maxBuffer: 64 * 1024 * 1024,
   })
-  if (result.error) throw result.error
+  if (result.error) {
+    return { status: null, stdout: '', stderr: result.error.message }
+  }
   return result
 }
 
@@ -47,7 +52,9 @@ function git(args, cwd) {
  * @throws {CheckError} When README.md has no such link, several, or one whose text names another commit.
  */
 function commitInReadme() {
-  const readme = readFileSync(join(repositoryRoot, 'README.md'), 'utf8')
+  const readmePath = join(repositoryRoot, 'README.md')
+  if (!existsSync(readmePath)) throw new CheckError('README.md is missing.')
+  const readme = readFileSync(readmePath, 'utf8')
   const links = [...readme.matchAll(sourceLinkPattern)]
   if (links.length !== 1) {
     throw new CheckError(
@@ -61,6 +68,16 @@ function commitInReadme() {
     )
   }
   return linkedSha
+}
+
+/**
+ * Tells whether a path is a folder. git compares a folder with a file without printing a difference, so both sides must be folders.
+ *
+ * @param {string} path Absolute path, which may not exist.
+ * @returns {boolean}
+ */
+function isFolder(path) {
+  return existsSync(path) && statSync(path).isDirectory()
 }
 
 /**
@@ -93,8 +110,10 @@ function fetchSource(revision, workFolder) {
     ['-c', 'core.autocrlf=false', 'checkout', 'FETCH_HEAD', '--', skillPath],
     clone,
   )
-  if (checkedOut.status !== 0) {
-    throw new CheckError(`${sourceUrl} has no ${skillPath} at ${revision}.`)
+  if (checkedOut.status !== 0 || !isFolder(join(clone, skillPath))) {
+    throw new CheckError(
+      `${sourceUrl} has no ${skillPath} folder at ${revision}.`,
+    )
   }
   renameSync(join(clone, skillPath), join(workFolder, 'source'))
 }
@@ -107,12 +126,17 @@ function fetchSource(revision, workFolder) {
  */
 function diffWithSource(revision) {
   const bundled = join(repositoryRoot, skillPath)
-  if (!existsSync(bundled)) throw new CheckError(`${skillPath} is missing.`)
+  if (!isFolder(bundled)) {
+    throw new CheckError(`${skillPath} is missing or is not a folder.`)
+  }
 
   const workFolder = mkdtempSync(join(tmpdir(), 'bundled-skill-'))
   try {
     fetchSource(revision, workFolder)
-    cpSync(bundled, join(workFolder, 'bundled'), { recursive: true })
+    cpSync(bundled, join(workFolder, 'bundled'), {
+      recursive: true,
+      verbatimSymlinks: true,
+    })
     const diff = git(
       [
         'diff',
@@ -124,11 +148,10 @@ function diffWithSource(revision) {
       ],
       workFolder,
     )
-    // Exit code 1 means "different"; anything above is a failure of git itself.
-    if (diff.status !== 0 && diff.status !== 1) {
-      throw new CheckError(`git diff failed.\n${diff.stderr.trim()}`)
-    }
-    return diff.stdout
+    if (diff.status === 0) return ''
+    // Exit code 1 with a diff means "different"; anything else is a failure of git itself.
+    if (diff.status === 1 && diff.stdout !== '') return diff.stdout
+    throw new CheckError(`git diff failed.\n${diff.stderr.trim()}`)
   } finally {
     rmSync(workFolder, { recursive: true, force: true, maxRetries: 3 })
   }
