@@ -2,6 +2,7 @@
 .serena/**
 .idea/**
 .github/**
+.gstack/**
 .fallow/**
 coverage/**
 logs/**
