@@ -61,6 +61,10 @@ jobs:
             fi
           fi
           echo "version=${version}" >>"$GITHUB_OUTPUT"
+      # The commit time makes a rerun build the same bytes, so both stores and the GitHub Release always match.
+      - run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >>"$GITHUB_ENV"
+      - run: pnpm verify
+      # Runs after pnpm verify, whose format check and VSIX would otherwise pick up release-notes.md.
       - name: Write the release notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -83,9 +87,6 @@ jobs:
           - [Open VSX](https://open-vsx.org/extension/laststance/deep-trace-navigation)
           - Or download \`deep-trace-navigation-${VERSION}.vsix\` below and run **Extensions: Install from VSIX...**
           EOF
-      # The commit time makes a rerun build the same bytes, so both stores and the GitHub Release always match.
-      - run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >>"$GITHUB_ENV"
-      - run: pnpm verify
       - name: Wait for Test to succeed on this commit
         env:
           GH_TOKEN: ${{ github.token }}
